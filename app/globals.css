@@ -7,6 +7,10 @@
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --danger: #dc2626;
+  --cal-level1: #5ecf46;
+  --cal-level2: #2eb82e;
+  --cal-level3: #149e26;
+  --cal-level4: #02701a;
 }
 
 * {
@@ -300,7 +304,15 @@ input:focus {
 
 .history-row {
   padding: 10px 16px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+}
+
+.history-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .history-date {
@@ -318,6 +330,107 @@ input:focus {
 .history-reps {
   flex: 0 0 auto;
   font-weight: 600;
+}
+
+.history-reps-input {
+  flex: 0 0 72px;
+  width: 72px;
+}
+
+.history-row .card-actions {
+  flex: 0 0 auto;
+}
+
+.history-row .btn {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+
+/* Month calendar */
+.calendar {
+  max-width: 300px;
+  margin-bottom: 16px;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+
+.calendar-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.calendar-cell-blank {
+  background: transparent;
+}
+
+.calendar-cell-unpracticed {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.calendar-cell-level1 {
+  background: var(--cal-level1);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.calendar-cell-level2 {
+  background: var(--cal-level2);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.calendar-cell-level3 {
+  background: var(--cal-level3);
+  color: #fff;
+  font-weight: 700;
+}
+
+.calendar-cell-level4 {
+  background: var(--cal-level4);
+  color: #fff;
+  font-weight: 700;
+}
+
+.calendar-cell-today {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.calendar-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
 }
 
 /* スマホでタップしやすいボタンサイズを確保する */

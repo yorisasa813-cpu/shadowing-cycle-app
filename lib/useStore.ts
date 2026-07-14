@@ -69,6 +69,29 @@ export function useStore() {
     update({ ...store, sessions });
   }
 
+  /** セッションの回数を更新する。 */
+  function updateSession(date: string, materialId: string, repetitions: number) {
+    const reps = Math.max(1, Math.floor(repetitions) || 1);
+    update({
+      ...store,
+      sessions: store.sessions.map((s) =>
+        s.date === date && s.materialId === materialId
+          ? { ...s, repetitions: reps }
+          : s,
+      ),
+    });
+  }
+
+  /** セッションを削除する。 */
+  function deleteSession(date: string, materialId: string) {
+    update({
+      ...store,
+      sessions: store.sessions.filter(
+        (s) => !(s.date === date && s.materialId === materialId),
+      ),
+    });
+  }
+
   return {
     materials: store.materials,
     sessions: store.sessions,
@@ -77,5 +100,7 @@ export function useStore() {
     updateMaterial,
     deleteMaterial,
     recordSession,
+    updateSession,
+    deleteSession,
   };
 }

@@ -2,6 +2,8 @@
 
 import { useStore } from "@/lib/useStore";
 import { materialNameOf, monthlySummaries } from "@/lib/selectors";
+import HistoryRow from "@/components/HistoryRow";
+import MonthCalendar from "@/components/MonthCalendar";
 
 /** 月キー "YYYY-MM" → "YYYY年M月"。 */
 function formatMonth(month: string): string {
@@ -16,7 +18,7 @@ function formatDay(dateKey: string): string {
 }
 
 export default function HistoryPage() {
-  const { materials, sessions, hydrated } = useStore();
+  const { materials, sessions, hydrated, updateSession, deleteSession } = useStore();
 
   if (!hydrated) {
     return <p className="muted">読み込み中…</p>;
@@ -38,15 +40,19 @@ export default function HistoryPage() {
                 練習{m.practiceDayCount}日 ・ 合計{m.totalRepetitions}回
               </span>
             </h2>
+            <MonthCalendar month={m.month} sessions={m.sessions} />
             <ul className="card-list">
               {m.sessions.map((s) => (
-                <li key={`${s.date}-${s.materialId}`} className="card history-row">
-                  <span className="history-date">{formatDay(s.date)}</span>
-                  <span className="history-name">
-                    {materialNameOf(materials, s.materialId)}
-                  </span>
-                  <span className="history-reps">{s.repetitions}回</span>
-                </li>
+                <HistoryRow
+                  key={`${s.date}-${s.materialId}`}
+                  session={s}
+                  materialName={materialNameOf(materials, s.materialId)}
+                  formattedDate={formatDay(s.date)}
+                  onUpdate={(repetitions) =>
+                    updateSession(s.date, s.materialId, repetitions)
+                  }
+                  onDelete={() => deleteSession(s.date, s.materialId)}
+                />
               ))}
             </ul>
           </div>
