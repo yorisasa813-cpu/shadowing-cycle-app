@@ -3,8 +3,11 @@ import type { Material, Session } from "./types";
 /** 基本サイクルの練習日数。 */
 export const CYCLE_DAYS = 3;
 
-/** サイクル完了日から数えた復習候補の間隔（日）。固定間隔（設計書）。 */
-export const REVIEW_OFFSETS = [7, 21] as const;
+/**
+ * サイクル完了日から数えた復習候補の間隔（日）。固定間隔。
+ * 復習1: +1日 / 復習2: +8日（1週間後） / 復習3: +22日（2週間後） / 復習4: +52日（1か月後）。
+ */
+export const REVIEW_OFFSETS = [1, 8, 22, 52] as const;
 
 /** 今日のローカル日付キー "YYYY-MM-DD"。 */
 export function todayKey(): string {
@@ -42,15 +45,15 @@ export function practiceDays(sessions: Session[], materialId: string): string[] 
  * 教材の現在状態。すべてセッション記録から導出する（保存しない）。
  * - unstarted: 未着手
  * - cycle: 3日サイクル進行中
- * - review: 復習候補（完了日+7日/+21日を経過し、その復習をまだしていない）
+ * - review: 復習候補（完了日+各オフセットを経過し、その復習をまだしていない）
  * - waiting: サイクル完了、次の復習日まで待ち
- * - graduated: 復習2まで完了
+ * - graduated: 全復習完了
  */
 export type MaterialStatus =
   | { kind: "unstarted" }
   | { kind: "cycle"; daysDone: number; practicedToday: boolean }
-  | { kind: "review"; reviewNumber: 1 | 2; dueDate: string }
-  | { kind: "waiting"; nextReviewNumber: 1 | 2; nextDueDate: string }
+  | { kind: "review"; reviewNumber: number; dueDate: string }
+  | { kind: "waiting"; nextReviewNumber: number; nextDueDate: string }
   | { kind: "graduated" };
 
 export function statusOf(
@@ -73,20 +76,16 @@ export function statusOf(
   // サイクル完了日 = 3つ目の練習日。以降の練習日は復習として扱う。
   const completedOn = days[CYCLE_DAYS - 1];
   const reviewDays = days.slice(CYCLE_DAYS);
-  const due1 = addDays(completedOn, REVIEW_OFFSETS[0]);
-  const due2 = addDays(completedOn, REVIEW_OFFSETS[1]);
-  const review1Done = reviewDays.some((d) => d >= due1);
-  const review2Done = reviewDays.some((d) => d >= due2);
 
-  if (!review1Done) {
-    return today >= due1
-      ? { kind: "review", reviewNumber: 1, dueDate: due1 }
-      : { kind: "waiting", nextReviewNumber: 1, nextDueDate: due1 };
-  }
-  if (!review2Done) {
-    return today >= due2
-      ? { kind: "review", reviewNumber: 2, dueDate: due2 }
-      : { kind: "waiting", nextReviewNumber: 2, nextDueDate: due2 };
+  for (let i = 0; i < REVIEW_OFFSETS.length; i++) {
+    const due = addDays(completedOn, REVIEW_OFFSETS[i]);
+    const done = reviewDays.some((d) => d >= due);
+    if (!done) {
+      const reviewNumber = i + 1;
+      return today >= due
+        ? { kind: "review", reviewNumber, dueDate: due }
+        : { kind: "waiting", nextReviewNumber: reviewNumber, nextDueDate: due };
+    }
   }
   return { kind: "graduated" };
 }
