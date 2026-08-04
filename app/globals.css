@@ -347,6 +347,25 @@ input:focus {
   font-size: 0.85rem;
 }
 
+.material-group {
+  margin-top: 12px;
+}
+
+.material-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+
+.material-group-stats {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 /* Month calendar */
 .calendar {
   max-width: 300px;

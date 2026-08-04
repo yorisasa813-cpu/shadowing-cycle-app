@@ -1,7 +1,11 @@
 "use client";
 
 import { useStore } from "@/lib/useStore";
-import { materialNameOf, monthlySummaries } from "@/lib/selectors";
+import {
+  groupSessionsByMaterial,
+  materialNameOf,
+  monthlySummaries,
+} from "@/lib/selectors";
 import HistoryRow from "@/components/HistoryRow";
 import MonthCalendar from "@/components/MonthCalendar";
 
@@ -41,20 +45,30 @@ export default function HistoryPage() {
               </span>
             </h2>
             <MonthCalendar month={m.month} sessions={m.sessions} />
-            <ul className="card-list">
-              {m.sessions.map((s) => (
-                <HistoryRow
-                  key={`${s.date}-${s.materialId}`}
-                  session={s}
-                  materialName={materialNameOf(materials, s.materialId)}
-                  formattedDate={formatDay(s.date)}
-                  onUpdate={(repetitions) =>
-                    updateSession(s.date, s.materialId, repetitions)
-                  }
-                  onDelete={() => deleteSession(s.date, s.materialId)}
-                />
-              ))}
-            </ul>
+            {groupSessionsByMaterial(m.sessions).map((g) => (
+              <div key={g.materialId} className="material-group">
+                <h3 className="material-group-head">
+                  {materialNameOf(materials, g.materialId)}
+                  <span className="material-group-stats">
+                    練習{g.practiceDayCount}日 ・ 合計{g.totalRepetitions}回
+                  </span>
+                </h3>
+                <ul className="card-list">
+                  {g.sessions.map((s) => (
+                    <HistoryRow
+                      key={`${s.date}-${s.materialId}`}
+                      session={s}
+                      materialName={materialNameOf(materials, g.materialId)}
+                      formattedDate={formatDay(s.date)}
+                      onUpdate={(repetitions) =>
+                        updateSession(s.date, s.materialId, repetitions)
+                      }
+                      onDelete={() => deleteSession(s.date, s.materialId)}
+                    />
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         ))
       )}

@@ -47,7 +47,6 @@ export default function HistoryRow({
       <li className="card history-row history-row-editing">
         <div className="history-info">
           <span className="history-date">{formattedDate}</span>
-          <span className="history-name">{materialName}</span>
           <input
             type="number"
             min={1}
@@ -72,7 +71,6 @@ export default function HistoryRow({
     <li className="card history-row">
       <div className="history-info">
         <span className="history-date">{formattedDate}</span>
-        <span className="history-name">{materialName}</span>
         <span className="history-reps">{session.repetitions}回</span>
       </div>
       <div className="card-actions">

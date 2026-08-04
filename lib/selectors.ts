@@ -189,3 +189,31 @@ export function monthSummaryOf(sessions: Session[], month: string): MonthSummary
     }
   );
 }
+
+export type MaterialMonthGroup = {
+  materialId: string;
+  practiceDayCount: number; // 練習した日数
+  totalRepetitions: number; // 反復回数の合計
+  sessions: Session[]; // 日付降順
+};
+
+/** セッションを教材ごとにまとめる。教材内は日付降順、グループは最終練習日の新しい順。履歴の見やすさ用。 */
+export function groupSessionsByMaterial(sessions: Session[]): MaterialMonthGroup[] {
+  const byMaterial = new Map<string, Session[]>();
+  for (const s of sessions) {
+    const list = byMaterial.get(s.materialId);
+    if (list) {
+      list.push(s);
+    } else {
+      byMaterial.set(s.materialId, [s]);
+    }
+  }
+  return [...byMaterial.entries()]
+    .map(([materialId, list]) => ({
+      materialId,
+      practiceDayCount: new Set(list.map((s) => s.date)).size,
+      totalRepetitions: list.reduce((sum, s) => sum + s.repetitions, 0),
+      sessions: [...list].sort((a, b) => (a.date < b.date ? 1 : -1)),
+    }))
+    .sort((a, b) => (a.sessions[0].date < b.sessions[0].date ? 1 : -1));
+}
